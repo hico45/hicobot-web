@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Powiadomienia na Discordzie • hicoBOT</title><link rel="stylesheet" href="style.css"></head>
+<body><header><a class="brand" href="index.html"><i class="mark" aria-hidden="true"></i><span>hico<span>BOT</span></span></a><nav aria-label="Nawigacja"><a href="index.html" aria-current="page">Start</a><a href="terms.html">Regulamin</a><a href="privacy.html">Prywatność</a></nav></header>
+<main><section class="hero"><div><small>hicoBOT &nbsp; / &nbsp; Discord</small>
+<h1>Nowy film?<br><span>Daj znać ekipie.</span></h1>
+<p>hicoBOT publikuje na Discordzie powiadomienia o nowych filmach z połączonych kont TikTok. W wiadomości znajdziesz autora, miniaturę, jeśli jest dostępna, i przycisk do obejrzenia filmu.</p>
+<p>Bot obsługuje też powiadomienia z YouTube i Twitcha. Listę poleceń wyświetlisz na swoim serwerze komendą <code>!notify</code>.</p></div>
+<section class="card"><h2>Dodaj konto TikTok</h2>
+<p>Przygotuj komendę, a potem wklej ją na Discordzie. To narzędzie działa lokalnie w przeglądarce.</p>
+<label for="nick">Login twórcy</label><input id="nick" placeholder="@nazwa_konta" autocomplete="off" maxlength="25" spellcheck="false">
+<output id="result" for="nick" aria-live="polite">!notify add tiktok nazwa_konta</output>
+<button id="copy" disabled>Kopiuj komendę</button></section></section>
+<section class="guide"><h2>Jak uruchomić powiadomienia?</h2><div class="grid">
+<div><small>01 / Twórca</small><h3>Połącz konto</h3><p>Napisz na Discordzie do <strong>hico45</strong> po link do autoryzacji. Zaloguj się na stronie TikToka i udziel zgody na odczyt profilu i publicznych filmów. Nie wysyłaj nikomu hasła.</p></div>
+<div><small>02 / Administracja</small><h3>Wybierz kanał</h3><p>Na serwerze z hicoBOT użyj <code>!notify channel #kanał tiktok</code>. Wskaż istniejący kanał i wklej wygenerowaną komendę. Potrzebujesz uprawnienia do zarządzania serwerem.</p></div>
+<div><small>03 / Sprawdzenie</small><h3>Sprawdź połączenie</h3><p>Wpisz <code>!notify status</code>. Bot sprawdza konto co 5 minut. Pierwsze sprawdzenie pomija starsze filmy. Podgląd wiadomości wywołasz przez <code>!notify test ttvideo</code>.</p></div></div></section>
+<section class="guide"><h2>Jak wyłączyć powiadomienia?</h2><p>Aby wyłączyć oznaczenia, użyj przycisku zmiany roli pod najnowszym powiadomieniem, jeśli administrator ustawił rolę. Administrator może usunąć subskrypcję serwera poleceniem <code>!notify remove tiktok nazwa_konta</code>. Twórca może też cofnąć dostęp w ustawieniach TikToka.</p></section>
+<script>
+const input=document.querySelector('#nick'),result=document.querySelector('#result'),copy=document.querySelector('#copy');
+input.oninput=()=>{
+ const nick=input.value.trim().replace(/^@/,'').toLowerCase();
+ copy.disabled=!/^[a-z0-9._]{2,24}$/.test(nick);
+ result.textContent=copy.disabled?'Wpisz login o długości od 2 do 24 znaków.':'!notify add tiktok '+nick;
+ copy.textContent='Kopiuj komendę';
+};
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(result.textContent);copy.textContent='Skopiowano!'}catch{copy.textContent='Zaznacz i skopiuj komendę powyżej'}};
+</script></main>
+<footer><span>hicoBOT · Kontakt na Discordzie <strong>hico45</strong></span><nav aria-label="Dokumenty"><a href="terms.html">Regulamin</a><a href="privacy.html">Polityka prywatności</a></nav></footer></body></html>
