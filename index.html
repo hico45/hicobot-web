@@ -1,16 +1,21 @@
 <!doctype html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Powiadomienia na Discordzie • hicoBOT</title><link rel="stylesheet" href="style.css"></head>
+<title>Komendy i aktywność na Discordzie • hicoBOT</title><link rel="stylesheet" href="style.css?v=20261222"></head>
 <body><header><a class="brand" href="index.html"><i class="mark" aria-hidden="true"></i><span>hico<span>BOT</span></span></a><nav aria-label="Nawigacja"><a href="index.html" aria-current="page">Start</a><a href="commands.html">Komendy</a><a href="terms.html">Regulamin</a><a href="privacy.html">Prywatność</a></nav></header>
 <main><section class="hero"><div><small>hicoBOT &nbsp; / &nbsp; Discord</small>
-<h1>Nowy film?<br><span>Daj znać ekipie.</span></h1>
-<p>hicoBOT publikuje na Discordzie powiadomienia o nowych filmach z połączonych kont TikTok. W wiadomości znajdziesz autora, miniaturę, jeśli jest dostępna, i przycisk do obejrzenia filmu.</p>
-<p>Bot obsługuje też powiadomienia z YouTube i Twitcha. Listę poleceń wyświetlisz na swoim serwerze komendą <code>!notify</code>.</p></div>
+<h1>Twój serwer.<br><span>Twój rok.</span></h1>
+<p>Sprawdź, ile czasu spędzasz na głosowym i jak rosną Twoje poziomy. Wpisz <code>!wrapped preview</code> na Discordzie, żeby zobaczyć prywatne podsumowanie sezonu.</p>
+<p>hicoBOT obsługuje też moderację, szachy, kanały tymczasowe i powiadomienia z TikToka, Twitcha oraz YouTube.</p>
+<a class="cta" href="commands.html">Przeglądaj komendy →</a></div>
 <section class="card"><h2>Dodaj konto TikTok</h2>
 <p>Przygotuj komendę, a potem wklej ją na Discordzie. To narzędzie działa lokalnie w przeglądarce.</p>
 <label for="nick">Login twórcy</label><input id="nick" placeholder="@nazwa_konta" autocomplete="off" maxlength="25" spellcheck="false">
 <output id="result" for="nick" aria-live="polite">!notify add tiktok nazwa_konta</output>
 <button id="copy" disabled>Kopiuj komendę</button></section></section>
+<section class="guide"><h2>Aktywność na serwerze</h2><div class="grid features">
+<div><small>01 / Poziomy</small><h3><a href="commands.html#aktywnosc">Tekst i głos ↗</a></h3><p>Wpisz <code>!level</code>, żeby sprawdzić dwa niezależne poziomy. Zobacz też ranking <code>!topactivity glos</code>.</p></div>
+<div><small>02 / Wrapped</small><h3><a href="commands.html#wrapped">Rok w liczbach ↗</a></h3><p>Sezon 2027 obejmuje też okres od 22 grudnia 2026. Liczenie zaczyna się po uruchomieniu modułu na serwerze.</p></div>
+<div><small>03 / Prywatność</small><h3><a href="privacy.html#wybor">Twój udział ↗</a></h3><p>Wrapped mierzy m.in. wspólny czas na kanałach i widoczne gry. Wpisz <code>!wrapped privacy</code>, aby sprawdzić swój status.</p></div></div></section>
 <section class="guide"><h2>Jak uruchomić powiadomienia?</h2><div class="grid">
 <div><small>01 / Twórca</small><h3>Połącz konto</h3><p>Napisz na Discordzie do <strong>hico45</strong> po link do autoryzacji. Zaloguj się na stronie TikToka i udziel zgody na odczyt profilu i publicznych filmów. Nie wysyłaj nikomu hasła.</p></div>
 <div><small>02 / Administracja</small><h3>Wybierz kanał</h3><p>Na serwerze z hicoBOT użyj <code>!notify channel #kanał tiktok</code>. Wskaż istniejący kanał i wklej wygenerowaną komendę. Potrzebujesz uprawnienia do zarządzania serwerem.</p></div>
