@@ -55,9 +55,29 @@
       ctx.fill();
     }
   }
+  const key = "hicobot.snow.v2";
+  let choice;
+  try { choice = localStorage.getItem(key); } catch {}
+  const button = document.createElement("button");
+  button.type = "button";
+  button.id = "hico-snow";
+  button.style.cssText = "position:fixed;bottom:14px;left:14px;z-index:90;display:flex;align-items:center;justify-content:center;gap:6px;min-width:40px;width:auto;min-height:40px;padding:7px 11px;margin:0;border:1px solid #c7a6ff66;border-radius:20px;cursor:pointer;background:#221935;color:#eadfff;font:600 13px system-ui";
+  document.body.append(button);
+  function enabled() {
+    return choice === "on" || (choice !== "off" && !reduced.matches);
+  }
+  button.addEventListener("click", () => {
+    choice = enabled() ? "off" : "on";
+    try { localStorage.setItem(key,choice); } catch {}
+    start();
+  });
   function start() {
     cancelAnimationFrame(id);
-    canvas.hidden = document.hidden || reduced.matches;
+    const on = enabled();
+    button.textContent = on ? "❄" : "❄ Włącz śnieg";
+    button.title = on ? "Wyłącz śnieg" : "Włącz śnieg";
+    button.setAttribute("aria-label",button.title);
+    canvas.hidden = document.hidden || !on;
     if (canvas.hidden) return;
     resize();
     last = performance.now();
