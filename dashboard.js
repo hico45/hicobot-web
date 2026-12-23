@@ -235,6 +235,19 @@ function form(
     .map(([k, v]) => `<input type="hidden" name="${k}" value="${esc(v)}">`)
     .join("")}${fields}${button(label, cls)}</form>`;
 }
+function detach(action, value, message, extra = {}) {
+  return value
+    ? del(action + ".clear", { ...extra, expected: value }, message)
+    : "";
+}
+function setting(action, fields, label, value, message, extra = {}) {
+  return (
+    '<div class="setting">' +
+    form(action, fields, label, extra) +
+    detach(action, value, message, extra) +
+    "</div>"
+  );
+}
 function select(name, label, options, value, empty) {
   return `<label>${label}<select name="${name}" ${empty === undefined ? "required" : ""}>${empty === undefined ? '<option value="">Wybierz…</option>' : `<option value="">${empty}</option>`}${options.map((o) => `<option value="${esc(o.id)}" ${value === o.id ? "selected" : ""}>${esc(o.name)}</option>`).join("")}</select></label>`;
 }
@@ -342,7 +355,7 @@ function body() {
               form(
                 "auto.delete",
                 "",
-                "Odłącz panel",
+                "Usuń panel",
                 { id: p.id },
                 "Wyłączyć panel? Wiadomość pozostanie na Discordzie.",
                 "danger",
@@ -352,36 +365,73 @@ function body() {
         .join("")
     );
   if (tab === "notify")
-    return Object.entries(g.notify)
-      .map(([platform, x], i) =>
-        card(
-          ["YouTube", "Twitch", "TikTok"][i],
-          (platform === "tiktok"
-            ? "<p>Twórca musi wcześniej połączyć konto z botem.</p>"
-            : "") +
-            x.accounts
-              .map((a) =>
-                row(
-                  esc(a.name),
-                  del("notify.remove", { platform, account: a.key }),
+    return (
+      card(
+        "Domyślny kanał powiadomień",
+        "<p>Bot używa go, gdy platforma nie ma własnego kanału.</p>" +
+          setting(
+            "notify.default",
+            channel(g.notifyDefault),
+            "Zapisz",
+            g.notifyDefault,
+            "Usunąć kanał domyślny? Platformy bez własnego kanału przestaną publikować.",
+          ),
+      ) +
+      Object.entries(g.notify)
+        .map(([platform, x], i) =>
+          card(
+            ["YouTube", "Twitch", "TikTok"][i],
+            (platform === "tiktok"
+              ? "<p>Twórca musi wcześniej połączyć konto z botem.</p>"
+              : "") +
+              x.accounts
+                .map((a) =>
+                  row(
+                    esc(a.name),
+                    del("notify.remove", { platform, account: a.key }),
+                  ),
+                )
+                .join("") +
+              form(
+                "notify.add",
+                field(
+                  "account",
+                  "Konto twórcy",
+                  300,
+                  "Login lub identyfikator",
                 ),
-              )
-              .join("") +
-            form(
-              "notify.add",
-              field("account", "Konto twórcy", 300, "Login lub identyfikator"),
-              "Dodaj konto",
-              { platform },
-            ) +
-            form("notify.channel", channel(x.channel), "Ustaw kanał", {
-              platform,
-            }) +
-            form("notify.role", role(x.role, "Bez roli"), "Zapisz rolę", {
-              platform,
-            }),
-        ),
-      )
-      .join("");
+                "Dodaj konto",
+                { platform },
+              ) +
+              setting(
+                "notify.channel",
+                channel(x.channel),
+                "Ustaw kanał",
+                x.channel,
+                g.notifyDefault
+                  ? "Usunąć przypisanie i wrócić do kanału domyślnego?"
+                  : "Odpiąć kanał i zatrzymać publikację z tej platformy?",
+                { platform },
+              ) +
+              (!x.channel
+                ? '<p class="hint">' +
+                  (g.notifyDefault
+                    ? "Domyślnie · #" + ref(g.notifyDefault, g.channels)
+                    : "Brak kanału publikacji") +
+                  "</p>"
+                : "") +
+              setting(
+                "notify.role",
+                role(x.role),
+                "Zapisz rolę",
+                x.role,
+                "Odpiąć rolę od powiadomień? Rola pozostanie na serwerze.",
+                { platform },
+              ),
+          ),
+        )
+        .join("")
+    );
   if (tab === "mod")
     return (
       card(
@@ -404,7 +454,13 @@ function body() {
       ) +
       card(
         "Dziennik moderacji",
-        form("mod.log", channel(g.mod.log, "Wyłączony")),
+        setting(
+          "mod.log",
+          channel(g.mod.log),
+          "Zapisz",
+          g.mod.log,
+          "Wyłączyć dziennik moderacji na Discordzie?",
+        ),
       )
     );
   if (tab === "voice")
@@ -423,13 +479,23 @@ function body() {
           "Ustaw generator",
         ) +
         (g.voice.channel
-          ? form(
-              "voice.off",
-              "",
-              "Wyłącz generator",
-              {},
-              "Wyłączyć generator?",
-              "danger",
+          ? row(
+              "Generator · " + ref(g.voice.channel, g.voices),
+              detach(
+                "voice.generator",
+                g.voice.channel,
+                "Wyłączyć generator? Kanał pozostanie na serwerze.",
+              ),
+            )
+          : "") +
+        (g.voice.alerts
+          ? row(
+              "Powiadomienia · #" + ref(g.voice.alerts, g.channels),
+              detach(
+                "voice.alerts",
+                g.voice.alerts,
+                "Odpiąć kanał powiadomień TempVoice?",
+              ),
             )
           : ""),
     );
@@ -437,7 +503,13 @@ function body() {
     return card(
       "Publikacja podsumowania",
       "<p>Bot opublikuje podsumowanie serwera 1 stycznia o 02:00 czasu polskiego. Pierwsza publikacja przypada w 2028 roku.</p>" +
-        form("wrapped.set", channel(g.wrapped, "Wyłączona")),
+        setting(
+          "wrapped.set",
+          channel(g.wrapped),
+          "Zapisz",
+          g.wrapped,
+          "Wyłączyć automatyczną publikację Wrapped? Statystyki pozostaną zapisane.",
+        ),
     );
   if (tab === "xp")
     return (
@@ -479,11 +551,23 @@ function body() {
       ) +
       card(
         "Powiadomienia o passie",
-        form("streak.channel", channel(g.streak.channel)),
+        setting(
+          "streak.channel",
+          channel(g.streak.channel),
+          "Zapisz",
+          g.streak.channel,
+          "Wyłączyć powiadomienia o utracie passy?",
+        ),
       ) +
       card(
         "Ranking passy",
-        form("streak.board", channel(g.streak.board), "Ustaw ranking"),
+        setting(
+          "streak.board",
+          channel(g.streak.board),
+          "Ustaw ranking",
+          g.streak.board,
+          "Zatrzymać aktualizacje rankingu? Ostatnia wiadomość i dane passy pozostaną.",
+        ),
       )
     );
   if (tab === "music")
@@ -506,10 +590,10 @@ function body() {
                     form(
                       "mod.rule",
                       "",
-                      "Resetuj",
+                      "Usuń",
                       { target, value: "reset" },
-                      "",
-                      "quiet",
+                      "Usunąć regułę i przywrócić dziedziczenie uprawnień?",
+                      "danger",
                     ),
                   ),
                 )
